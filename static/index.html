@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+  <meta charset="UTF-8">
+  <title>Recomendação de Filmes</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+
+<body>
+  <header class="header">
+    <h1>🎬 Recomendação de Filmes</h1>
+    <nav>
+      <button onclick="showSection('home')">🎞️ Filme Atual</button>
+      <button onclick="showSection('liked')">❤️ Curtidos</button>
+      <button onclick="showSection('popular')">⭐ Populares</button>
+      <button onclick="showSection('recommended')">🤖 Recomendados</button>
+      <button onclick="showSection('didntwatch')">Não Assistidos⛔</button>
+      <button onclick="logout()">🚪 Sair</button>
+    </nav>
+
+
+  </header>
+
+  <!-- 🔹 Seção 1: Filme Atual -->
+  <section id="home" class="section active">
+    <div class="movie-container">
+      <img id="poster" class="poster" src="" alt="Poster do filme">
+      <h2 id="title"></h2>
+      <p id="subtitle"></p>
+      <div id="rating" class="stars"></div>
+      <div class="buttons">
+        <button onclick="likeMovie()">👍 Gostei</button>
+        <button onclick="dislikeMovie()">👎 Não gostei</button>
+        <button onclick="skipMovie()">⏭️ Não assisti</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 🔹 Seção 2: Filmes Curtidos -->
+  <section id="liked" class="section">
+    <h2>❤️ Filmes que você gostou</h2>
+    <div id="liked-list" class="list-container"></div>
+  </section>
+
+  <!-- 🔹 Seção 3: Filmes Populares -->
+  <section id="popular" class="section">
+    <h2>⭐ Filmes Populares</h2>
+    <div id="popular-list" class="list-container"></div>
+  </section>
+
+  <!-- 🔹 Seção 4: Filmes Recomendados -->
+  <section id="recommended" class="section">
+    <h2>🤖 Recomendações para você</h2>
+    <div id="recommended-list" class="list-container"></div>
+  </section>
+
+  <section id="didntwatch" class="section">
+    <h2 id="title">⛔ Filmes não assistidos</h2>
+    <div id="didntwatch-list" class="list-container"></div>
+  </section>
+
+  <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-auth.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-firestore.js"></script> <!-- Faltando -->
+  <script src="/static/firebase.js"></script>
+  <script src="/static/script.js"></script>
+
+
+
+  <script>
+    firebase.auth().onAuthStateChanged(user => {
+      if (!user) {
+        window.location.href = "/static/login.html";
+      } else {
+        // guardar o UID do usuário logado
+        window.currentUserId = user.uid;
+        // carregar o primeiro filme já com o usuário definido
+        if (typeof getMovie === "function") {
+          getMovie();
+          const db = firebase.firestore();
+
+          db.collection("users").doc(window.currentUserId).get().then(doc => {
+            if (doc.exists) {
+              const data = doc.data();
+              console.log("Dados carregados:", data);
+
+              // se quiser, atualizar UI aqui
+            } else {
+              console.log("Primeiro login! Criando registro...");
+              db.collection("users").doc(window.currentUserId).set({
+                liked: [],
+                disliked: [],
+                skipped: []
+              });
+            }
+          });
+
+        }
+      }
+    });
+
+    function logout() {
+      firebase.auth().signOut().then(() => {
+        window.location.href = "/static/login.html";
+      });
+    }
+  </script>
+
+
+
+</body>
+
+</html>

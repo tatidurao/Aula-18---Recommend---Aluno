@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Cadastrar - Filmes</title>
+
+    <!-- CSS geral -->
+    <link rel="stylesheet" href="/static/style.css">
+
+    <!-- CSS específico do cadastro -->
+    <link rel="stylesheet" href="/static/register.css">
+
+    <style>
+        /* Estrutura geral igual ao login */
+        .register-wrapper {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 40px;
+            height: 100vh;
+            background: #f3f7ff;
+        }
+
+        /* Imagem */
+        .register-image {
+            width: 380px;
+        }
+
+        /* Caixa do formulário */
+        .container {
+            width: 400px;
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            color: #182854;
+            text-align: center;
+            box-shadow: 0 0 12px rgba(0, 0, 0, 0.1);
+        }
+
+        /* Inputs */
+        .container input {
+            width: 85%;
+            padding: 10px;
+            margin: 8px 0;
+            border-radius: 8px;
+            border: 1px solid #ccc;
+            font-size: 15px;
+        }
+
+        /* Botão */
+        .container button {
+            width: 90%;
+            padding: 12px;
+            background: #182854;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            margin-top: 10px;
+        }
+
+        .container button:hover {
+            background: #0f1b40;
+        }
+
+        /* Link */
+        .container a {
+            color: #182854;
+            font-weight: bold;
+        }
+
+        /* Erro */
+        .error {
+            color: red;
+            font-size: 14px;
+            margin-top: 5px;
+        }
+    </style>
+
+</head>
+
+<body>
+
+    <div class="register-wrapper">
+
+        <img src="/static/login-bg.png" alt="Cinema Registro" class="register-image">
+
+        <div class="container">
+            <h2>Criar Conta</h2>
+
+            <input id="email" type="email" placeholder="Email">
+            <input id="password" type="password" placeholder="Senha">
+            <input id="confirmPassword" type="password" placeholder="Confirmar Senha">
+
+            <p id="error" class="error"></p>
+
+            <button onclick="register()">Criar Conta</button>
+
+            <p>
+                Já tem conta?
+                <a href="/static/login.html">Entrar</a>
+            </p>
+        </div>
+
+    </div>
+
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-auth.js"></script>
+    <script src="/static/firebase.js"></script>
+
+    <script>
+        function register() {
+            const email = document.getElementById("email").value;
+            const pass = document.getElementById("password").value;
+            const confirm = document.getElementById("confirmPassword").value;
+            const errorEl = document.getElementById("error");
+
+            if (pass !== confirm) {
+                errorEl.innerText = "As senhas não conferem.";
+                return;
+            }
+
+            if (pass.length < 6) {
+                errorEl.innerText = "A senha deve ter pelo menos 6 caracteres.";
+                return;
+            }
+
+            firebase.auth().createUserWithEmailAndPassword(email, pass)
+                .then(() => {
+                    alert("Conta criada com sucesso!");
+                    window.location.href = "/static/login.html";
+                })
+                .catch(err => {
+                    errorEl.innerText = err.message;
+                });
+        }
+    </script>
+
+</body>
+
+</html>
